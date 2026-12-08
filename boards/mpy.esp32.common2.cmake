@@ -28,15 +28,17 @@ include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 set(LOCKFILE_PATH dependencies.lock.${IDF_TARGET})
 idf_build_set_property(DEPENDENCIES_LOCK ${LOCKFILE_PATH})
 
-##### Karl extra magic to autocreate mpconfigboard.h automatically
-# Instead of having yet another file to manually update when making new boards
-if(NOT DEFINED MICROPY_HW_BOARD_NAME)
-    cmake_path(GET CMAKE_CURRENT_SOURCE_DIR FILENAME MICROPY_HW_BOARD_NAME)
+##### Karl extra magic to autocreate mpconfigboard.h automatically (if it doesn't exist for that board already...)
+if(NOT EXISTS "${MICROPY_BOARD_DIR}/mpconfigboard.h")
+    # Instead of having yet another file to manually update when making new boards
+    if(NOT DEFINED MICROPY_HW_BOARD_NAME)
+        cmake_path(GET CMAKE_CURRENT_SOURCE_DIR FILENAME MICROPY_HW_BOARD_NAME)
+    endif()
+    if(NOT DEFINED MICROPY_HW_MCU_NAME)
+        set(MICROPY_HW_MCU_NAME "${IDF_TARGET}")
+    endif()
+    configure_file(
+        "${CMAKE_CURRENT_LIST_DIR}/mpconfigboard.h.in"
+        "${MICROPY_BOARD_DIR}/mpconfigboard.h"
+    )
 endif()
-if(NOT DEFINED MICROPY_HW_MCU_NAME)
-    set(MICROPY_HW_MCU_NAME "${IDF_TARGET}")
-endif()
-configure_file(
-    "${CMAKE_CURRENT_LIST_DIR}/mpconfigboard.h.in"
-    "${MICROPY_BOARD_DIR}/mpconfigboard.h"
-)
